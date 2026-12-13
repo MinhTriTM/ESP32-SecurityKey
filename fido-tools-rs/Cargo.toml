@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/shamir",
     "crates/vault",
+    "crates/secureio",
     "crates/mnemonic",
     "crates/hid-echo",
     "crates/fido-check",

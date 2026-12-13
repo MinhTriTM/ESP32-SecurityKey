@@ -461,6 +461,7 @@ name = "esk-mnemonic"
 version = "0.1.0"
 dependencies = [
  "clap",
+ "esk-secureio",
  "image",
  "pbkdf2",
  "qrcode",
@@ -471,10 +472,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "esk-secureio"
+version = "0.1.0"
+
+[[package]]
 name = "esk-shamir"
 version = "0.1.0"
 dependencies = [
  "clap",
+ "esk-secureio",
  "image",
  "qrcode",
  "rand",
@@ -488,6 +494,7 @@ version = "0.1.0"
 dependencies = [
  "aes-gcm",
  "clap",
+ "esk-secureio",
  "pbkdf2",
  "rand",
  "rpassword",

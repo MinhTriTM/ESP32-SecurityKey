@@ -6,6 +6,7 @@ module này thay vì gọi Path.write_* trực tiếp:
 - tự tạo thư mục cha (không còn OSError vì thiếu thư mục),
 - ghi nguyên tử (file tạm cùng thư mục + thay thế),
 - chmod 0600 trên POSIX cho file bí mật,
+- từ chối đích là symlink (không ghi xuyên sang file khác),
 - chặn tên file lách thư mục (../, phân cách, ổ đĩa),
 - đọc có giới hạn cỡ để file lạ không nuốt RAM.
 
@@ -51,6 +52,8 @@ def _atomic_replace(tmp_path: str, dest: Path) -> None:
 def write_file(path: str | Path, data: bytes | str, secret: bool = False) -> Path:
     """Ghi file nguyên tử, tự tạo thư mục cha. secret=True thì chmod 0600."""
     dest = ensure_parent(path)
+    if dest.is_symlink():
+        raise ValueError(f"đích là symlink, từ chối ghi xuyên: {dest}")
     raw = data.encode("utf-8") if isinstance(data, str) else bytes(data)
     fd, tmp = tempfile.mkstemp(dir=str(dest.parent), prefix=".tmp-")
     try:
@@ -110,7 +113,26 @@ def self_test() -> int:
         assert sec.read_bytes() == "bí mật".encode("utf-8")
         if os.name == "posix":
             assert sec.stat().st_mode & 0o777 == SECRET_MODE, "quyền file bí mật sai"
-        # 4. Đọc có giới hạn cỡ.
+        # 4. Đích symlink bị từ chối, file gốc không bị ghi xuyên (POSIX).
+        if os.name == "posix":
+            target = root / "target.txt"
+            target.write_text("goc", encoding="utf-8")
+            link = root / "link.bin"
+            link.symlink_to(target)
+            try:
+                write_secret_file(link, "bí mật")
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("đáng lẽ phải từ chối đích symlink")
+            assert target.read_text(encoding="utf-8") == "goc"
+            # File đích sẵn có mode 0644: sau ghi bí mật phải thành 0600.
+            old = root / "old.bin"
+            old.write_bytes(b"cu")
+            os.chmod(old, 0o644)
+            write_secret_file(old, "moi")
+            assert old.stat().st_mode & 0o777 == SECRET_MODE
+        # 5. Đọc có giới hạn cỡ.
         big = root / "big.bin"
         big.write_bytes(b"0" * 100)
         try:

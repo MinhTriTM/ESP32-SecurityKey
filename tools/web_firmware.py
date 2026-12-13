@@ -34,11 +34,9 @@ PACKAGES = {
         "desc": "Bản phát hành: Secure Boot V2, Flash Encryption release, NVS mã hóa. Tự khóa ở lần boot đầu. Chỉ nạp khi đã chắc chắn.",
         "files": [{"path": "pico-fido-v8.2/pico_fido_esp32-s3-hardened.bin", "address": "0x0"}],
     },
-    "admin-portal": {
-        "name": "Cổng quản trị WiFi (thử nghiệm, chưa test board thật)",
-        "desc": "Firmware riêng: phát hotspot + trang trạng thái chỉ đọc (MAC, Secure Boot, mã hóa flash). Nạp thay pico khi cần xem, nạp lại pico để dùng FIDO.",
-        "files": [{"path": "admin-portal/admin_portal.ino.merged.bin", "address": "0x0"}],
-    },
+    # admin-portal KHÔNG phát hành qua web nạp (SEC-2026-12-14-360): bin dùng
+    # chung sẽ mang một mật khẩu AP cho mọi key. Mỗi key build riêng bằng
+    # scripts/build_admin.sh với ADMIN_AP_PASS riêng, nạp cục bộ.
 }
 
 
@@ -59,6 +57,11 @@ def verify_manifest() -> int:
         return 1
     fail = 0
     for pkg in manifest.get("packages", []):
+        # SEC-2026-12-14-360: cổng quản trị không phát hành bin dùng chung.
+        if pkg.get("id") == "admin-portal":
+            print("HỎNG admin-portal: gói này cấm phát hành qua web nạp")
+            fail = 1
+            continue
         for entry in pkg.get("files", []):
             full = FW_DIR / entry["path"]
             tag = f"{pkg.get('id')}:{entry.get('path')}"

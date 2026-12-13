@@ -12,8 +12,22 @@
 #include <esp_flash_encrypt.h>
 #include <esp_secure_boot.h>
 
-// --- Cấu hình (đổi mật khẩu mỗi key, in QR kèm theo key) ---
-static const char *AP_PASS = "Doi-Mat-Khau-Moi-Key-07";
+// --- Cấu hình ---
+// KHÔNG có mật khẩu mặc định trong source/bin phát hành (SEC-2026-12-14-360):
+// mỗi key build riêng với ADMIN_AP_PASS qua biến môi trường, script build sinh
+// admin_pass.h (đã gitignore) rồi xóa sau khi build. Thiếu file này thì
+// biên dịch thất bại có chủ đích.
+#if __has_include("admin_pass.h")
+#include "admin_pass.h"
+#else
+#error "Thieu admin_pass.h: build bang scripts/build_admin.sh voi ADMIN_AP_PASS rieng cho key nay"
+#endif
+#ifndef ADMIN_AP_PASS
+#error "admin_pass.h phai dinh nghia ADMIN_AP_PASS"
+#endif
+static_assert(sizeof(ADMIN_AP_PASS) - 1 >= 12,
+              "ADMIN_AP_PASS phai dai it nhat 12 ky tu");
+static const char *AP_PASS = ADMIN_AP_PASS;
 static const uint8_t AP_CHANNEL = 6;
 static const uint8_t AP_MAX_CLIENT = 2;
 static const unsigned long IDLE_OFF_MS = 10UL * 60UL * 1000UL; // 10 phút

@@ -20,3 +20,4 @@ qrcode.workspace = true
 rand.workspace = true
 rpassword.workspace = true
 zeroize.workspace = true
+esk-secureio = { path = "../secureio" }
