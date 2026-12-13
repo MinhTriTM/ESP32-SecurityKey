@@ -213,8 +213,8 @@ fn cmd_qr(share: PathBuf, out: Option<PathBuf>) -> i32 {
         println!("Không ghi được {} (đích là symlink?)", out_path.display());
         return 1;
     }
-    if let Err(e) = img.save(&out_path).and_then(|()| restrict_secret_file(&out_path)) {
-        println!("Không ghi được {}: {e}", out_path.display());
+    if img.save(&out_path).is_err() || restrict_secret_file(&out_path).is_err() {
+        println!("Không ghi được {}", out_path.display());
         return 1;
     }
     println!(
