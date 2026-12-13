@@ -22,3 +22,4 @@ rand.workspace = true
 sha2.workspace = true
 unicode-normalization.workspace = true
 zeroize.workspace = true
+esk-secureio = { path = "../secureio" }

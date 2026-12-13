@@ -229,7 +229,11 @@ def cmd_combine(args: argparse.Namespace) -> int:
         print(f"Không ghép được: {exc}")
         return 1
     if args.out:
-        Path(args.out).write_bytes(secret)
+        try:
+            secureio.write_secret_file(args.out, secret)
+        except (OSError, ValueError) as exc:
+            print(f"Không ghi được {args.out}: {exc}")
+            return 1
         print(f"Đã ghi bí mật ra {args.out}")
     else:
         try:

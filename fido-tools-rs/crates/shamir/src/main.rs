@@ -3,6 +3,7 @@
 
 use clap::{Parser, Subcommand};
 use esk_shamir::{combine, format_share, gf_self_check, parse_share, split};
+use esk_secureio::{restrict_secret_file, write_secret_file};
 use rand::Rng;
 use std::fs;
 use std::path::PathBuf;
@@ -104,7 +105,7 @@ fn cmd_split(shares_n: u16, threshold: u16, from_file: Option<PathBuf>, out: Pat
     }
     for (x, y) in &shares {
         let path = out.join(format!("share-{x}-of-{shares_n}.txt"));
-        if let Err(e) = fs::write(&path, format_share(shares_n as u8, threshold as u8, *x, y)) {
+        if let Err(e) = write_secret_file(&path, format_share(shares_n as u8, threshold as u8, *x, y).as_bytes()) {
             println!("Không ghi được {}: {e}", path.display());
             return 1;
         }
@@ -155,7 +156,7 @@ fn cmd_combine(files: Vec<PathBuf>, out: Option<PathBuf>) -> i32 {
         }
     };
     let code = match out {
-        Some(path) => match fs::write(&path, &secret) {
+        Some(path) => match write_secret_file(&path, &secret) {
             Ok(()) => {
                 println!("Đã ghi bí mật ra {}", path.display());
                 0
@@ -207,7 +208,12 @@ fn cmd_qr(share: PathBuf, out: Option<PathBuf>) -> i32 {
         .quiet_zone(true)
         .module_dimensions(8, 8)
         .build();
-    if let Err(e) = img.save(&out_path) {
+    // Ảnh QR chứa share: không ghi xuyên symlink, siết 0600.
+    if restrict_secret_file(&out_path).is_err() && out_path.exists() {
+        println!("Không ghi được {} (đích là symlink?)", out_path.display());
+        return 1;
+    }
+    if let Err(e) = img.save(&out_path).and_then(|()| restrict_secret_file(&out_path)) {
         println!("Không ghi được {}: {e}", out_path.display());
         return 1;
     }

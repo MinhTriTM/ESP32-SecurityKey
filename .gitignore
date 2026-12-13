@@ -35,6 +35,9 @@ keys/*
 # Nhật ký vận hành phiên làm việc, không đưa lên public
 process_log.txt
 
+# Mật khẩu AP cổng quản trị sinh lúc build mỗi key: không bao giờ commit
+firmware/admin_portal/admin_pass.h
+
 # Nội bộ Viện nghiên cứu và QGAC: không public
 vien-nghien-cuu/
 QGAC/

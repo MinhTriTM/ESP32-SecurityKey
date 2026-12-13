@@ -7,9 +7,11 @@ nạp lại pico-fido để dùng FIDO. Hai firmware không bao giờ chạy cù
 
 ## Dùng thế nào (khi có board)
 
-1. Nạp gói `admin-portal` từ siêu web nạp (đã có sẵn, kiểm SHA-256).
-2. Bắt WiFi `ESP32-Key-XXXXXX` (6 ký tự cuối MAC), mật khẩu xem trong đầu
-   file `.ino` (mặc định `Doi-Mat-Khau-Moi-Key-07` — **đổi mỗi key**).
+1. Build riêng cho key này (mục Build lại bên dưới) rồi nạp bin cục bộ.
+   Gói này **không còn trên siêu web nạp**: bin dùng chung sẽ mang một mật
+   khẩu AP cho mọi key (SEC-2026-12-14-360).
+2. Bắt WiFi `ESP32-Key-XXXXXX` (6 ký tự cuối MAC) bằng mật khẩu riêng đã đặt
+   lúc build (`ADMIN_AP_PASS`, in QR kèm key). Không có mật khẩu mặc định.
 3. Trình duyệt tự bật trang trạng thái (captive portal). Nếu không tự bật,
    mở tay `http://192.168.4.1/`.
 4. Xem xong: không cần làm gì — hết 10 phút không ai dùng là key tự tắt
@@ -35,8 +37,14 @@ nạp lại pico-fido để dùng FIDO. Hai firmware không bao giờ chạy cù
 ## Build lại
 
 ```
-powershell -ExecutionPolicy Bypass -File scripts/build_admin.ps1   # Windows
-bash scripts/build_admin.sh                                        # Linux
+# Windows
+$env:ADMIN_AP_PASS = 'mat-khau-rieng-cua-key-nay'
+powershell -ExecutionPolicy Bypass -File scripts/build_admin.ps1
+# Linux
+ADMIN_AP_PASS='mat-khau-rieng-cua-key-nay' bash scripts/build_admin.sh
 ```
 
-Xong là gói mới vào manifest web nạp + tự kiểm SHA-256.
+Script từ chối build khi thiếu mật khẩu, mật khẩu dưới 12 ký tự, hoặc trùng
+mật khẩu mặc định cũ đã công khai. Bin ra ở `.tooling/admin-portal-out/` để
+nạp cục bộ — không đưa vào web nạp, không chia sẻ bin (bin chứa mật khẩu
+của key này).

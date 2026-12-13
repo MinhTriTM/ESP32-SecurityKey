@@ -1,0 +1,12 @@
+[package]
+name = "esk-secureio"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Ghi file bí mật nguyên tử, quyền 0600, chống symlink (tương đương tools/secureio.py)"
+
+[lib]
+name = "esk_secureio"
+path = "src/lib.rs"
+
+[dependencies]

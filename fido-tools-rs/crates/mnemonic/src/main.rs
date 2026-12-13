@@ -5,6 +5,7 @@ use clap::{Parser, Subcommand};
 use esk_mnemonic::{
     entropy_to_mnemonic, load_wordlist, mnemonic_to_entropy, mnemonic_to_seed, normalize_mnemonic,
 };
+use esk_secureio::{restrict_secret_file, write_secret_file};
 use rand::Rng;
 use std::fs;
 use std::path::PathBuf;
@@ -75,7 +76,7 @@ fn cmd_new(n_words: usize, out: Option<PathBuf>) -> i32 {
     rand::rng().fill(&mut entropy[..]);
     println!("{}", entropy_to_mnemonic(&entropy, &words).unwrap());
     if let Some(path) = out {
-        if fs::write(&path, &entropy).is_ok() {
+        if write_secret_file(&path, &entropy).is_ok() {
             println!(
                 "Đã ghi {} byte entropy ra {} (xóa sau khi chia share!).",
                 n_bytes,
@@ -124,7 +125,7 @@ fn cmd_to_entropy(words_in: Vec<String>, out: Option<PathBuf>) -> i32 {
     };
     match out {
         Some(path) => {
-            if fs::write(&path, entropy).is_err() {
+            if write_secret_file(&path, &entropy).is_err() {
                 println!("Không ghi được {}", path.display());
                 1
             } else {
@@ -157,7 +158,12 @@ fn cmd_qr(words_in: Vec<String>, out: PathBuf) -> i32 {
         .quiet_zone(true)
         .module_dimensions(8, 8)
         .build();
-    if img.save(&out).is_err() {
+    // Ảnh QR chứa cụm từ khôi phục: không ghi xuyên symlink, siết 0600.
+    if restrict_secret_file(&out).is_err() && out.exists() {
+        println!("Không ghi được {} (đích là symlink?)", out.display());
+        return 1;
+    }
+    if img.save(&out).is_err() || restrict_secret_file(&out).is_err() {
         println!("Không ghi được {}", out.display());
         return 1;
     }

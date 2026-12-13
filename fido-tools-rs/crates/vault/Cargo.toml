@@ -22,3 +22,4 @@ rpassword.workspace = true
 sha2.workspace = true
 subtle.workspace = true
 zeroize.workspace = true
+esk-secureio = { path = "../secureio" }

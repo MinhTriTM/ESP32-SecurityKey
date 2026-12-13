@@ -2,6 +2,7 @@
 //! Mã thoát: 0 ok, 1 lỗi chạy, 2 sai dùng.
 
 use clap::{Parser, Subcommand};
+use esk_secureio::write_secret_file;
 use esk_vault::{decrypt_bytes, encrypt_bytes};
 use std::fs;
 use std::path::PathBuf;
@@ -116,7 +117,7 @@ fn cmd_decrypt(in_file: PathBuf, out: PathBuf, password_file: Option<PathBuf>) -
         }
     };
     password.zeroize();
-    if let Err(e) = fs::write(&out, plain) {
+    if let Err(e) = write_secret_file(&out, &plain) {
         println!("Không ghi được {}: {e}", out.display());
         return 1;
     }
